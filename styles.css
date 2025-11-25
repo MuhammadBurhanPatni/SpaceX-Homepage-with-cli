@@ -1,0 +1,455 @@
+/*
+=================================================================
+SPACEX HOMEPAGE CLONE - STYLESHEET
+=================================================================
+*/
+
+/*
+============================================
+1. VARIABLES & GLOBAL STYLES
+============================================
+- CSS variables for consistent theming (colors, fonts).
+- Global reset for box-sizing, margins, and padding.
+- Base body styles.
+*/
+
+:root {
+    --primary-text-color: #ffffff;
+    --background-color: #000000;
+    --primary-font-family: 'Montserrat', sans-serif;
+    --header-height: 80px;
+    --footer-height: 80px;
+    --animation-duration: 0.3s;
+    /* Fix: Added spacing scale for consistent layout and easier maintenance */
+    --space-unit: 1rem;
+    --space-xs: calc(var(--space-unit) * 0.75);   /* 12px */
+    --space-sm: calc(var(--space-unit) * 1.25);   /* 20px - used for mobile/tablet padding */
+    --space-md: calc(var(--space-unit) * 2.5);    /* 40px - matches original desktop padding */
+    --space-lg: calc(var(--space-unit) * 4);     /* 64px */
+    --space-xl: calc(var(--space-unit) * 6.25);   /* 100px - used for mobile section bottom padding */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--primary-font-family);
+    color: var(--primary-text-color);
+    background-color: var(--background-color);
+    overflow-x: hidden; /* Prevents horizontal scroll */
+}
+
+ul {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+    color: var(--primary-text-color);
+}
+
+/* Fix: Prevent sticky header from overlapping content below it */
+main {
+    padding-top: var(--header-height);
+}
+
+/*
+============================================
+2. HEADER & NAVIGATION
+============================================
+- A fixed header for persistent navigation.
+- Flexbox is used to distribute logo, main nav, and right nav.
+- A pseudo-element creates the bottom border hover effect on nav links.
+- The hamburger menu is initially hidden on desktop.
+*/
+
+.main-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Fix: Use spacing variable for consistent horizontal padding */
+    padding: 0 var(--space-md);
+    z-index: 100;
+    transition: background-color var(--animation-duration) ease;
+}
+
+.logo a {
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+}
+
+.desktop-main-nav ul,
+.desktop-right-nav ul {
+    display: flex;
+}
+
+.desktop-main-nav li a,
+.desktop-right-nav li a {
+    padding: 10px 15px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    position: relative;
+    transition: color var(--animation-duration) ease;
+}
+
+.desktop-main-nav li a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background-color: var(--primary-text-color);
+    transition: width var(--animation-duration) ease-out;
+}
+
+.desktop-main-nav li a:hover::after {
+    width: 100%;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+}
+
+/*
+============================================
+3. CSS-ONLY HAMBURGER MENU
+============================================
+- The hamburger menu is implemented using a hidden checkbox and a label.
+- The label is styled to look like a hamburger icon.
+- When the checkbox is checked (via clicking the label), the sibling `mobile-nav` becomes visible.
+- The hamburger icon itself animates into an 'X'.
+*/
+
+.menu-toggle {
+    display: none; /* Hide the checkbox */
+}
+
+.hamburger-menu {
+    display: none; /* Hidden on desktop */
+    cursor: pointer;
+    width: 28px;
+    height: 22px;
+    position: relative;
+    z-index: 110;
+}
+
+.hamburger-menu span {
+    display: block;
+    position: absolute;
+    height: 3px;
+    width: 100%;
+    background: var(--primary-text-color);
+    border-radius: 3px;
+    left: 0;
+    transition: transform var(--animation-duration) ease-in-out,
+                opacity var(--animation-duration) ease-in-out;
+}
+
+.hamburger-menu span:nth-child(1) { top: 0; }
+.hamburger-menu span:nth-child(2) { top: 9px; }
+.hamburger-menu span:nth-child(3) { top: 18px; }
+
+/* Hamburger to 'X' animation */
+.menu-toggle:checked + .hamburger-menu span:nth-child(1) {
+    transform: rotate(45deg) translate(6px, 6px);
+}
+.menu-toggle:checked + .hamburger-menu span:nth-child(2) {
+    opacity: 0;
+}
+.menu-toggle:checked + .hamburger-menu span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/*
+============================================
+4. MOBILE NAVIGATION
+============================================
+- Positioned off-screen to the right by default.
+- `transform: translateX(100%)` moves it into view when the menu is toggled.
+- A backdrop is created to darken the main content.
+*/
+
+.mobile-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 100vh;
+    background-color: var(--background-color);
+    z-index: 105;
+    /* Fix: Use spacing variables for mobile navigation padding */
+    padding: var(--space-xl) var(--space-md) var(--space-md);
+    transform: translateX(100%);
+    transition: transform var(--animation-duration) ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-toggle:checked ~ .mobile-nav {
+    transform: translateX(0);
+}
+
+.mobile-nav ul {
+    width: 100%;
+}
+
+.mobile-nav li {
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: right;
+}
+
+.mobile-nav li:last-child {
+    border-bottom: none;
+}
+
+.mobile-nav a {
+    font-weight: 600;
+    font-size: 1rem;
+    display: block;
+    width: 100%;
+}
+
+/*
+============================================
+5. SECTION & CONTENT LAYOUT
+============================================
+- Each section is full viewport height (`100vh`).
+- `background-size: cover` ensures the placeholder image fills the section.
+- Flexbox is used to position the content block at the bottom-left.
+*/
+
+.section-container {
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end; /* Align content to the bottom by default for showcase sections */
+    justify-content: center; /* Center horizontally for content block */
+    /* Fix: Use spacing variable for consistent horizontal padding */
+    padding: 0 var(--space-md) var(--footer-height);
+}
+
+/* Fix: Specific style for the hero section to center its content vertically */
+.section-container.hero-section {
+    align-items: center; /* Override to vertically center content for the hero section */
+}
+
+.section-content {
+    /* Fix: Explicitly set position and z-index to ensure content appears above its parent's background */
+    position: relative;
+    z-index: 2;
+
+    text-align: left; /* Default text alignment for showcase sections */
+    max-width: 500px;
+    width: 100%;
+    animation: fadeIn-up 1s ease-out;
+}
+
+/* Fix: Centered text for the hero section content */
+.section-content.hero-section-content {
+    text-align: center; /* Center align text specifically for the hero section */
+}
+
+.section-content .subtitle {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.section-content .title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+}
+
+@keyframes fadeIn-up {
+    0% {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/*
+============================================
+6. BUTTON STYLES
+============================================
+- The button has a distinctive border and hover effect.
+- The hover effect is a pseudo-element that scales up from the center.
+*/
+
+.btn {
+    display: inline-block;
+    padding: 15px 45px;
+    border: 2px solid var(--primary-text-color);
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+    transition: color var(--animation-duration);
+    z-index: 1;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary-text-color);
+    transform: translate(-50%, -50%) scaleX(0);
+    transform-origin: center;
+    transition: transform var(--animation-duration) ease-out;
+    z-index: -1;
+}
+
+.btn:hover {
+    color: var(--background-color);
+}
+
+.btn:hover::before {
+    transform: translate(-50%, -50%) scaleX(1);
+}
+
+/*
+============================================
+7. FOOTER
+============================================
+- Simple centered footer using Flexbox.
+*/
+
+.main-footer {
+    height: var(--footer-height);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Fix: Use spacing variable for horizontal padding consistency */
+    padding: 0 var(--space-md);
+    background-color: var(--background-color);
+}
+
+.main-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.main-footer li {
+    /* Fix: Use spacing variables for consistent margins */
+    margin: 0 var(--space-xs);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #aaa;
+}
+
+.main-footer li a {
+    color: var(--primary-text-color);
+    font-weight: 600;
+}
+
+/*
+============================================
+8. RESPONSIVE DESIGN (MEDIA QUERIES)
+============================================
+- Tablet breakpoint: Hides desktop nav, shows hamburger.
+- Mobile breakpoint: Adjusts font sizes and padding for smaller screens.
+*/
+
+/* Tablet Styles */
+@media (max-width: 960px) {
+    .desktop-main-nav {
+        display: none; /* Hide main nav links */
+    }
+
+    .hamburger-menu {
+        display: block; /* Show hamburger menu */
+    }
+
+    .desktop-right-nav {
+        display: none; /* Hide shop link, it's in the mobile nav */
+    }
+
+    .section-content .title {
+        font-size: 2.5rem;
+    }
+
+    .section-content .subtitle {
+        font-size: 1rem;
+    }
+
+    /* Fix: Adjust section padding for tablet to maintain consistency with spacing variables */
+    .section-container {
+        padding: 0 var(--space-sm) var(--footer-height);
+    }
+}
+
+/* Mobile Styles */
+@media (max-width: 600px) {
+    :root {
+        --header-height: 60px;
+    }
+    /* Fix: Adjust header padding for mobile for better fit using spacing variables */
+    .main-header {
+        padding: 0 var(--space-sm);
+    }
+
+    /* Fix: Adjust section padding for mobile to maintain consistency and avoid footer overlap */
+    .section-container {
+        padding: 0 var(--space-sm) var(--space-xl); /* Increased bottom padding to prevent content from touching the footer on small screens */
+    }
+
+    /* Fix: Center content text by default on mobile for all sections for better readability */
+    .section-content {
+        text-align: center;
+    }
+
+    /* Fix: Specific override for hero section content text on mobile to ensure it remains centered */
+    .section-content.hero-section-content {
+        text-align: center;
+    }
+
+    .section-content .title {
+        font-size: 2rem;
+    }
+
+    /* Fix: Adjust mobile nav padding for consistency */
+    .mobile-nav {
+        padding: var(--space-xl) var(--space-sm) var(--space-sm);
+    }
+
+    .main-footer {
+        height: auto;
+        /* Fix: Use spacing variables for consistent padding */
+        padding: var(--space-md) var(--space-sm);
+    }
+
+    .main-footer li {
+        /* Fix: Use spacing variables for consistent margins */
+        margin: var(--space-xs) 0;
+    }
+}
